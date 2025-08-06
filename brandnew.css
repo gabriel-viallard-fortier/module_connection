@@ -1,0 +1,11 @@
+* {
+    margin: 0;
+}
+
+header {
+    background-image: radial-gradient(blue, black, lightblue);
+}
+
+a {
+    color: white;
+}
