@@ -22,12 +22,14 @@ else {
         // VÉRIFICATION MDP ENTRÉ CORRECTEMENT
         if (htmlspecialchars($_POST['mdp']) === htmlspecialchars($_POST['mdp_confirm'])) {
             // ENREGISTREMENT DE L'UTILISATEUR DANS LA BASE DE DONNÉES
-            $user->register(htmlspecialchars($_POST['login']), htmlspecialchars($_POST['mdp']), htmlspecialchars($_POST['prenom']), htmlspecialchars($_POST['nom']));
-            // Redirection vers la page de connection
-            header('Location: connection.php');
-            exit();
-        }
-        else {
+
+            if ($user->register(htmlspecialchars($_POST['login']), htmlspecialchars($_POST['mdp']), htmlspecialchars($_POST['prenom']), htmlspecialchars($_POST['nom'])) !== false) {
+
+                // Redirection vers la page de connection
+                header('Location: connection.php');
+                exit();
+            }
+        } else {
             $_SESSION['message'] = "Veuillez entrer le même mot de passe<br>";
         }
     }
@@ -50,17 +52,22 @@ else {
     <header>
         <a href="index.php">Accueil</a>
         <a href="inscription.php">Inscription</a>
-        <a href="connection.php">Connection</a>
-        <a href="profile.php">Mon profile</a>
-        <a href="admin.php">Admin</a>
-        <a href="deconnection.php">Déconnection</a>
+        <?php if (!isset($_SESSION['user']) || $_SESSION['user']['logged'] === false): ?>
+            <a href="connection.php">Connection</a>
+        <?php endif; ?>
+        <?php if (isset($_SESSION['user']) && $_SESSION['user']['logged'] === true):
+            if ($_SESSION['user']['login'] === 'admin') : ?>
+                <a href="admin.php">Admin panel</a>
+            <?php endif; ?>
+            <a href="profile.php">Mon profil <?= $user->login ?></a>
+            <a href="deconnection.php">Déconnection</a>
+        <?php endif; ?>
 
     </header>
-    <h1>Inscription</h1>
 
     <main>
-        <div class="container">
-            <div class="box">
+        <h1>Inscription</h1>
+
                 <form action="inscription.php" method="post">
                     <fieldset>
                         <legend>Informations requises</legend>
@@ -70,12 +77,10 @@ else {
                         <input required type="text" placeholder="Nom" name="nom">
                         <input required type="password" placeholder="mdp" name="mdp">
                         <input required type="password" placeholder="Retapez votre mdp" name="mdp_confirm">
-                        <button type="submit" name="ok">Ok</button>
-                        <p class="alert"><?=$_SESSION['message']?></p>
+                        <p class="alert"><?= $_SESSION['message'] ?></p>
                     </fieldset>
+                    <button type="submit" name="ok">Ok</button>
                 </form>
-            </div>
-        </div>
     </main>
 
 

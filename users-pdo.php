@@ -2,8 +2,8 @@
  <?php
 
     // Rapporte toutes les erreurs PHP
-    error_reporting(E_ALL);
-    ini_set('display_errors', 1);
+    // error_reporting(E_ALL);
+    // ini_set('display_errors', 1);
 
 
 
@@ -60,11 +60,10 @@
             // On fait sortir les resultats
             $verifResult = $verif->fetchAll(PDO::FETCH_ASSOC);
 
-
             // Si le login demandé n'existe pas: 
             // 1: on enregistre l'utilisateur
             // 2 :puis on retourne les infos du compte en BDD
-            if ($verifResult === null) {
+            if ($verifResult === []) {
 
                 // 1:Insertion du nouvel utilisateur dans la base de données
 
@@ -72,7 +71,7 @@
                 $insert = $this->dbco->prepare("INSERT INTO utilisateurs (login,password,prenom,nom) VALUES (?,?,?,?)");
                 // Execution de la requete avec hashage ARGON2ID du mdp
                 $insert->execute(array($login, password_hash($password, PASSWORD_BCRYPT), $prenom, $nom));
-                echo "Utilisateur créé: " . $login . "<br>";
+                $_SESSION['message'] = "Utilisateur créé: " . $login . "<br>";
 
 
                 // 2: Récupération des infos en BDD
@@ -97,6 +96,7 @@
             // Si login existe déjà on affiche une erreur
             else {
                 $_SESSION['message'] = "Utilisateur " . $login . " indisponible ! <br>";
+                return false;
             }
         }
 
@@ -117,7 +117,7 @@
 
             // On verifie le login puis le mdp:
             // Si aucun tel login dans le resultat de la requete
-            if ($result === null) {
+            if ($result === []) {
                 $_SESSION['message'] = "Aucun utilisateur associé à ce login<br>";
             }
 
@@ -191,15 +191,28 @@
         // informations en base de données.
         public function update($login, $password, $firstname, $lastname)
         {
-            $update = $this->dbco->prepare("UPDATE utilisateurs SET 
+            // On interroge la BDD pour ne pas créer de doublons de logins
+            //on prepare la requete SQL
+            $verif = $this->dbco->prepare("SELECT login FROM utilisateurs WHERE login = ?");
+            //On execute la requete
+            $verif->execute(array($login));
+            // On fait sortir les resultats
+            $verifResult = $verif->fetchAll(PDO::FETCH_ASSOC);
+            if ($verifResult === null) {       
+                $update = $this->dbco->prepare("UPDATE utilisateurs SET 
                                                         login=?,
                                                         password=?,
                                                         prenom=?,
                                                         nom=?
                                                         WHERE id=?");
-            $update->execute(array($login, password_hash($password, PASSWORD_BCRYPT), $firstname, $lastname, $this->id));
-
-            $_SESSION['message'] = "Utilisateur mis a jour avec succès.<br>";
+                $update->execute(array($login, password_hash($password, PASSWORD_BCRYPT), $firstname, $lastname, $this->id));
+                return true;
+                $_SESSION['message'] = "Utilisateur mis a jour avec succès.<br>";
+            }
+            else {
+                $_SESSION['message'] = "Utilisateur " . $login . " non disponible<br>";
+                return false;
+            }
         }
 
         // Retourne un booléen (true ou false) permettant de savoir si
@@ -266,5 +279,14 @@
             $user->logged = true;
 
             return $user;
+            
+        
         }
-    }
+
+        public function admin() {
+            $admin = $this->dbco->prepare('SELECT * FROM utilisateurs');
+            $admin->execute();
+            $display = $admin->fetchAll(PDO::FETCH_ASSOC);
+            return $display;
+        }
+}

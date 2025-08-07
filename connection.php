@@ -6,7 +6,7 @@ $_SESSION['message']= '';
 // Si oui, on le redirige vers la page profil
 if (isset($_SESSION['user']) && $_SESSION['user']['logged']) {
     $user = User::logged($_SESSION['user']);
-    header('Location: profile.php');
+    header('Location: index.php');
     exit();
 }
 
@@ -65,22 +65,31 @@ if (isset($_POST["ok"])) {
     <header>
         <a href="index.php">Accueil</a>
         <a href="inscription.php">Inscription</a>
-        <a href="connection.php">Connection</a>
-        <a href="profile.php">Mon profile</a>
-        <a href="admin.php">Admin</a>
-        <a href="deconnection.php">Déconnection</a>
+        <?php if (!isset($_SESSION['user']) || $_SESSION['user']['logged'] === false): ?>
+            <a href="connection.php">Connection</a>
+        <?php endif; ?>
+        <?php if (isset($_SESSION['user']) && $_SESSION['user']['logged'] === true):
+            if ($_SESSION['user']['login'] === 'admin') : ?>
+                <a href="admin.php">Admin panel</a>
+            <?php endif; ?>
+            <a href="profile.php">Mon profil <?= $user->login ?></a>
+            <a href="deconnection.php">Déconnection</a>
+        <?php endif; ?>
 
     </header>
-    <h1>Connection</h1>
-    <form method="post" action="connection.php">
-        <fieldset>
-            <legend>Login</legend>
-            <input type="text" name="login" placeholder="login">
-            <input type="password" name="mdp" placeholder="mot de passe">
+    <main>
+
+        <h1>Connection</h1>
+        <form method="post" action="connection.php">
+            <fieldset>
+                <legend>Login</legend>
+                <input type="text" name="login" placeholder="login">
+                <input type="password" name="mdp" placeholder="mot de passe">
+                <p class="alert"><?=$_SESSION['message']?></p>
+            </fieldset>
             <button type="submit" name="ok">OK</button>
-            <p class="alert"><?=$_SESSION['message']?></p>
-        </fieldset>
-    </form>
-</body>
+        </form>
+    </main>
+    </body>
 
 </html>

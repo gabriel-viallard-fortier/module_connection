@@ -45,16 +45,22 @@ else {
     <header>
         <a href="index.php">Accueil</a>
         <a href="inscription.php">Inscription</a>
-        <a href="connection.php">Connection</a>
-        <a href="profile.php">Mon profile</a>
-        <a href="admin.php">Admin</a>
-        <a href="deconnection.php">Déconnection</a>
-    </header>
-    <h1>Mon profile</h1>
+        <?php if (!isset($_SESSION['user']) || $_SESSION['user']['logged'] === false): ?>
+            <a href="connection.php">Connection</a>
+        <?php endif; ?>
+        <?php if (isset($_SESSION['user']) && $_SESSION['user']['logged'] === true):
+            if ($_SESSION['user']['login'] === 'admin') : ?>
+                <a href="admin.php">Admin panel</a>
+            <?php endif; ?>
+            <a href="profile.php">Mon profil <?= $user->login ?></a>
+            <a href="deconnection.php">Déconnection</a>
+        <?php endif; ?>
 
+    </header>
+    
     <main>
-        <div class="container">
-            <div class="box">
+        <h1>Mon profil</h1>
+
                 <form action="profile.php" method="post">
                     <fieldset>
                         <legend>Mettre à jour mon profil</legend>
@@ -64,12 +70,11 @@ else {
                         <input required type="password" value="" name="ancien_mdp">
                         <input required type="password" value="" name="mdp">
                         <input required type="password" value="" name="mdp_confirm">
-                        <button type="submit" name="ok">Ok</button>
                         <p class="alert"><?=$_SESSION['message']?></p>
                     </fieldset>
+                    <button type="submit" name="ok">Ok</button>
                 </form>
-            </div>
-        </div>
+
     </main>
 
 
